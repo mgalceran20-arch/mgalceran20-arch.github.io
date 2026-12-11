@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Examen de formulació inorgànica</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@700&family=STIX+Two+Text&display=swap">
+<style>
+
+/* Layout: full d'examen en una columna, barra fixa amb temps i progrés */
+:root{--bg:#eef1f6;--paper:#fff;--ink:#17202e;--mut:#586578;--line:#c9d1de;--acc:#2456c9;--on:#fff;--ok:#17744a;--bad:#b3283a;--okbg:#e5f4ec;--badbg:#fbeaec;
+--d:'Space Grotesk',system-ui,sans-serif;--t:'Inter',system-ui,sans-serif;--f:'STIX Two Text',Georgia,serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141c;--paper:#1a202b;--ink:#e8edf5;--mut:#9aa7ba;--line:#354052;--acc:#7ea2ff;--on:#0d1320;--ok:#63d19c;--bad:#ff8b99;--okbg:#14301f;--badbg:#3a1a20;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10141c;--paper:#1a202b;--ink:#e8edf5;--mut:#9aa7ba;--line:#354052;--acc:#7ea2ff;--on:#0d1320;--ok:#63d19c;--bad:#ff8b99;--okbg:#14301f;--badbg:#3a1a20;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--t)}
+main{max-width:760px;margin:auto;padding:24px 16px 60px}
+h1{font:700 1.8rem/1.2 var(--d);margin:0 0 8px;text-wrap:balance}
+h2{font:700 1.15rem var(--d);margin:28px 0 10px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:20px}
+label{display:block;font-weight:600;margin:12px 0 4px}
+input,select{font:inherit;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:4px;padding:9px 11px;width:100%}
+:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+button{font:600 1rem var(--t);background:var(--acc);color:var(--on);border:0;border-radius:4px;padding:11px 20px;cursor:pointer;margin-top:18px}
+button.sec{background:transparent;color:var(--acc);border:1.5px solid var(--acc)}
+#bar{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding-block:10px;display:flex;justify-content:space-between;gap:12px;font:700 1.05rem var(--d);border-bottom:2px solid var(--ink);z-index:2;font-variant-numeric:tabular-nums}
+.q{display:grid;grid-template-columns:2rem minmax(0,1fr) minmax(0,1.2fr);gap:12px;align-items:center;background:var(--paper);border:1px solid var(--line);border-top:0;padding:12px}
+h2+.q{border-top:1px solid var(--line)}
+.n{color:var(--mut);font-variant-numeric:tabular-nums}
+.e{font:1.2rem var(--f);overflow-wrap:anywhere}
+.prev{font:1.1rem var(--f);min-height:1.5em;color:var(--mut)}
+.q.ok{background:var(--okbg)}.q.bad{background:var(--badbg)}
+.fb{grid-column:2/-1;font-size:.95rem}.ok .fb{color:var(--ok)}.bad .fb{color:var(--bad)}
+.mut{color:var(--mut)}#nota{font:700 3.2rem var(--d)}
+@media(max-width:560px){.q{grid-template-columns:2rem minmax(0,1fr)}.q>div:last-of-type:not(.e),.q .ans,.fb{grid-column:2}}
+[hidden]{display:none!important}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+#st{margin:12px 0 0;font-weight:600}.warn{color:var(--bad)}.err{color:var(--bad);font-weight:600;min-height:1.4em}
+#bloc{position:fixed;inset:0;background:var(--bg);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px}
+#bloc h1{color:var(--bad)}
+</style>
+</head><body>
+<div id="bloc" hidden role="alertdialog" aria-labelledby="bt">
+<h1 id="bt">Examen en pausa</h1>
+<p>Has sortit de la pantalla completa o de la finestra de l'examen. S'ha registrat.<br>El temps continua corrent.</p>
+<button id="torna" type="button">Tornar a l'examen</button>
+</div>
+<main>
+<section id="inici" class="card">
+<h1>Examen de formulació inorgànica</h1>
+<p>Hidrurs, òxids, peròxids i sals binàries. 20 preguntes, 0,5 punts cadascuna.</p>
+<ul class="mut"><li>L'examen s'obre en <b>pantalla completa</b>. Si en surts, l'examen es bloqueja i queda registrat.</li><li>Per anomenar, escriu <b>un</b> nom vàlid (amb prefixos o amb nombre d'oxidació).</li><li>A les fórmules, respecta majúscules i minúscules: <b>Co</b> no és <b>CO</b>. Els subíndexs s'escriuen amb números normals: Fe2(O2)3.</li><li>No es pot copiar ni enganxar.</li></ul>
+<p id="aviso" class="mut"></p>
+<form id="fi">
+<label for="nom">Nom i cognoms</label><input id="nom" required autocomplete="off">
+<label for="grup">Grup</label><input id="grup" autocomplete="off">
+<p id="ferr" class="err" role="alert"></p>
+<button>Començar l'examen</button></form>
+</section>
+<section id="examen" hidden>
+<div id="bar"><span id="prog"></span><span id="rel"></span></div>
+<form id="fe"><div id="qs"></div><p id="av" class="mut" role="status"></p><button id="env">Lliurar l'examen</button></form>
+</section>
+<section id="res" class="card" hidden>
+<h1>Resultat</h1><div id="qui"></div><div id="nota"></div><p id="det"></p>
+<p id="st" role="status"></p><button id="re" type="button" hidden>Tornar a enviar</button>
+<p class="mut">Ensenya aquesta pantalla al professorat abans de tancar-la.</p>
+<button id="cp" class="sec" type="button">Copiar el resultat</button>
+<input id="txt" readonly hidden aria-label="Resultat">
+</section>
+<div id="corr"></div>
+</main>
+<script>
+/* ===== CONFIGURACIÓ (la tria el professorat) ===== */
+const CONFIG={
+  ENDPOINT:"https://script.google.com/macros/s/AKfycby8fiNlJ-kDuA8YqCWGYuaQ9kWsDigBUDeK5vbTji5fgLKnyPGTbi497RqyecFcmz_Z/exec",            // URL de l'aplicació web d'Apps Script (acaba en /exec)
+  CLAU:"examen formulacio quimica", // ha de coincidir amb la CLAU de Code.gs
+  MINUTS:0               // 0 = sense límit
+};
+/* ================================================= */
+const $=id=>document.getElementById(id);
+const PROVA=/[?&]prova\b/.test(location.search);
+const KEY="ex_formulacio_lliurat";
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+if(PROVA)try{localStorage.removeItem(KEY)}catch(e){}
+const uid=()=>(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2));
+const B={
+"Hidrurs":{a:[["AuH","hidrur d'or","hidrur d'or(I)"],["BeH2","dihidrur de beril·li","hidrur de beril·li"],["HBr","bromur d'hidrogen"],["NiH2","dihidrur de níquel","hidrur de níquel(II)"],["SnH4","tetrahidrur d'estany","hidrur d'estany(IV)"],["LiH","hidrur de liti"],["AlH3","trihidrur d'alumini","hidrur d'alumini"],["H2S(aq)","àcid sulfhídric"],["FeH2","dihidrur de ferro","hidrur de ferro(II)"]],
+f:[["hidrur de coure(II)","CuH2"],["metà","CH4"],["iodur d'hidrogen","HI"],["tetrahidrur de platí","PtH4"],["trihidrur de ferro","FeH3"],["àcid fluorhídric","HF","HF(aq)"],["hidrur de titani(III)","TiH3"],["amoníac","NH3"],["hidrur de magnesi","MgH2"],["hidrur de fòsfor(V)","PH5"]]},
+"Òxids":{a:[["Cs2O","òxid de dicesi","òxid de cesi"],["CoO","òxid de cobalt","òxid de cobalt(II)","monòxid de cobalt","monoòxid de cobalt"],["CuO","òxid de coure","òxid de coure(II)","monòxid de coure","monoòxid de coure"],["Au2O3","triòxid de dior","òxid d'or(III)"],["Al2O3","triòxid de dialumini","òxid d'alumini"],["N2O5","pentaòxid de dinitrogen","òxid de nitrogen(V)"],["SO3","triòxid de sofre","òxid de sofre(VI)"],["K2O","òxid de potassi","òxid de dipotassi"],["O3Br2","dibromur de trioxigen"]],
+f:[["triòxid de diníquel","Ni2O3"],["òxid de zinc","ZnO"],["òxid de mercuri(II)","HgO"],["òxid de mercuri(I)","Hg2O"],["òxid d'or(I)","Au2O"],["òxid d'estany(IV)","SnO2"],["òxid de cobalt(III)","Co2O3"],["pentaòxid de difòsfor","P2O5"],["diòxid de silici","SiO2"],["òxid de bari","BaO"]]},
+"Peròxids":{a:[["Li2O2","diòxid de diliti","peròxid de liti"],["BeO2","diòxid de beril·li","peròxid de beril·li"],["CuO2","diòxid de coure","peròxid de coure(II)"],["Sn(O2)2","bis(diòxid) d'estany","peròxid d'estany(IV)"],["H2O2","diòxid de dihidrogen","peròxid d'hidrogen"],["Fe2(O2)3","tris(diòxid) de diferro","peròxid de ferro(III)"]],
+f:[["peròxid de magnesi","MgO2"],["diòxid de radi","RaO2"],["diòxid de dior","Au2O2"],["peròxid de liti","Li2O2"],["peròxid d'hidrogen","H2O2"]]},
+"Sals binàries":{a:[["IF7","heptafluorur de iode","fluorur de iode(VII)"],["Mg3P2","difosfur de trimagnesi","fosfur de magnesi"],["CoCl3","triclorur de cobalt","clorur de cobalt(III)"],["AgCN","cianur de plata","cianur d'argent"],["InBr3","tribromur d'indi","bromur d'indi","bromur d'indi(III)"],["FeS","sulfur de ferro(II)","sulfur de ferro","monosulfur de ferro"],["SiI4","tetraiodur de silici","iodur de silici(IV)"]],
+f:[["trifluorur de fòsfor","PF3"],["seleniur de platí(IV)","PtSe2"],["sulfur de vanadi(III)","V2S3"],["cianur d'or(III)","Au(CN)3"],["arsenur de gal·li","GaAs"],["bromur d'amoni","NH4Br"],["cianur de zinc","Zn(CN)2"]]}};
+const sub=s=>s.replace(/([A-Za-z)])(\d+)/g,"$1<sub>$2</sub>");
+const esc=s=>s.replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
+const normN=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/l[·.\-•]l/g,"ll").replace(/[\s'’´`\-]/g,"").replace(/(bis|tris)\(?dioxid\)?/,"$1dioxid");
+const normF=s=>s.replace(/[₀-₉]/g,c=>c.charCodeAt(0)-8320).replace(/[\s_]/g,"");
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+let R=[],PAY=null,out=0,Q=[],fi=0,end=0,tick,done=false,armed=false,actiu=false,fora=false;
+$("fi").onsubmit=async e=>{e.preventDefault();$("ferr").textContent="";if(!PROVA&&lsGet(KEY)){$("ferr").textContent="Aquest ordinador ja ha lliurat l'examen. Demana-ho al professorat si l'has de repetir.";return}if(!PROVA&&!await fs()){$("ferr").textContent="No s'ha pogut activar la pantalla completa. Prova-ho de nou.";return}Q=[];let h="",n=0;
+ for(const[t,g]of Object.entries(B)){h+=`<h2>${t}</h2>`;
+  const l=[...mix(g.a).slice(0,3).map(r=>({k:"a",r})),...mix(g.f).slice(0,2).map(r=>({k:"f",r}))];
+  for(const q of l){Q.push(q);const a=q.k=="a";
+   h+=`<div class="q" id="q${n}"><span class="n">${n+1}.</span><label class="e" for="i${n}" style="margin:0;font-weight:400">${a?sub(q.r[0]):q.r[0]}</label><div class="ans"><input id="i${n}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${a?"Escriu el nom":"Escriu la fórmula"}">${a?"":`<div class="prev" id="p${n}"></div>`}</div></div>`;n++}}
+ $("qs").innerHTML=h;$("inici").hidden=true;$("examen").hidden=false;
+ const m=CONFIG.MINUTS;actiu=true;fi=Date.now();end=m?fi+m*60000:0;tick=setInterval(clock,500);clock();count();scrollTo(0,0)};
+const fmt=s=>`${s/60|0}:${String(s%60).padStart(2,"0")}`;
+function clock(){const s=end?Math.max(0,Math.ceil((end-Date.now())/1000)):(Date.now()-fi)/1000|0;$("rel").textContent=(end?"Queden ":"Temps ")+fmt(s);if(end&&!s)grade("Temps esgotat")}
+const blanks=()=>Q.filter((_,i)=>!$("i"+i).value.trim()).length;
+function count(){$("prog").textContent=`${Q.length-blanks()} de ${Q.length} respostes`}
+$("qs").oninput=e=>{const i=e.target.id.slice(1),p=$("p"+i);if(p)p.innerHTML=sub(esc(e.target.value));count();armed=false;$("env").textContent="Lliurar l'examen";$("av").textContent=""};
+$("fe").onkeydown=e=>{if(e.key=="Enter"&&e.target.tagName=="INPUT"){e.preventDefault();const n=$("i"+(+e.target.id.slice(1)+1));(n||$("env")).focus()}};
+$("fe").onsubmit=e=>{e.preventDefault();if(!armed){armed=true;const b=blanks();$("av").textContent=(b?`Tens ${b} preguntes en blanc. `:"")+"Després de lliurar no podràs canviar res.";$("env").textContent="Confirmar el lliurament";return}grade()};
+function grade(estat){estat=estat||"Lliurat";if(done)return;done=true;actiu=false;clearInterval(tick);$("bloc").hidden=true;try{if(document.fullscreenElement)document.exitFullscreen();navigator.keyboard&&navigator.keyboard.unlock&&navigator.keyboard.unlock()}catch(e){}let ok=0;R=[];
+ Q.forEach((q,i)=>{const inp=$("i"+i),v=inp.value.trim(),a=q.k=="a",sol=q.r.slice(1);
+  const good=a?sol.some(s=>normN(s)==normN(v)):sol.some(s=>normF(s)==normF(v));if(good)ok++;R.push({p:q.r[0],r:v,ok:good});inp.disabled=true;
+  const row=$("q"+i);row.classList.add(good?"ok":"bad");
+  row.insertAdjacentHTML("beforeend",`<div class="fb">${good?"✓ Correcte":"✗ "+(v?"Incorrecte":"En blanc")+". Resposta: <b>"+(a?sol.slice(0,2).join("</b> o <b>"):sub(sol[0]))+"</b>"}</div>`)});
+ const nota=(ok*10/Q.length).toLocaleString("ca"),qui=$("nom").value+($("grup").value?" · "+$("grup").value:""),used=fmt((Date.now()-fi)/1000|0);
+ $("qui").textContent=qui;$("nota").textContent=nota+" / 10";$("det").textContent=`${ok} de ${Q.length} correctes. Temps emprat: ${used}.`;
+ $("txt").value=`${qui} | Nota: ${nota}/10 | ${ok}/${Q.length} | ${used} | ${new Date().toLocaleString("ca")}`;
+ $("res").hidden=false;$("env").hidden=true;$("av").textContent="";$("bar").hidden=true;$("corr").appendChild($("examen"));scrollTo(0,0);
+ PAY={nom:$("nom").value.trim(),grup:$("grup").value.trim(),nota:Math.round(ok*1000/Q.length)/100,encerts:ok,total:Q.length,segons:(Date.now()-fi)/1000|0,sortides:out,estat,id:uid(),data:new Date().toISOString(),respostes:R};if(!PROVA)lsSet(KEY,"1");send()}
+$("cp").onclick=()=>{const f=()=>{$("txt").hidden=false;$("txt").select()};navigator.clipboard?navigator.clipboard.writeText($("txt").value).then(()=>$("cp").textContent="Copiat",f):f()};
+
+/* ---- bloqueig de pantalla completa ---- */
+async function fs(){try{await document.documentElement.requestFullscreen({navigationUI:"hide"});if(navigator.keyboard&&navigator.keyboard.lock)await navigator.keyboard.lock(["Escape"]).catch(()=>{})}catch(e){return false}return !!document.fullscreenElement}
+function estat(){
+ if(!actiu||done)return;
+ const bo=document.hasFocus()&&!document.hidden&&(PROVA||!!document.fullscreenElement);
+ if(!bo){if(!fora){fora=true;out++}$("bloc").hidden=false}else{fora=false;$("bloc").hidden=true}}
+["fullscreenchange","visibilitychange"].forEach(ev=>document.addEventListener(ev,estat));
+addEventListener("blur",estat);addEventListener("focus",estat);setInterval(estat,1000);
+$("torna").onclick=async()=>{if(!PROVA&&!document.fullscreenElement)await fs();estat()};
+["contextmenu","copy","cut","paste","dragstart","drop"].forEach(ev=>document.addEventListener(ev,e=>{if(actiu&&!done)e.preventDefault()}));
+document.addEventListener("keydown",e=>{if(!actiu||done)return;const k=e.key.toLowerCase();
+ if(e.key=="F12"||(e.ctrlKey&&e.shiftKey&&"ijc".includes(k))||(e.ctrlKey&&"upsw".includes(k)))e.preventDefault()});
+addEventListener("beforeunload",e=>{if(actiu&&!done&&!PROVA){e.preventDefault();e.returnValue=""}});
+/* ---- enviament al full de càlcul (Google Apps Script) ---- */
+async function send(){
+ const st=$("st");$("re").hidden=true;
+ if(!CONFIG.ENDPOINT){st.className="warn";st.textContent="Mode pràctica: el resultat no s'ha enviat al professorat.";return}
+ st.className="";st.textContent="Enviant el resultat…";
+ const body=JSON.stringify({...PAY,clau:CONFIG.CLAU}),h={"Content-Type":"text/plain;charset=utf-8"};
+ let j=null;
+ try{const r=await fetch(CONFIG.ENDPOINT,{method:"POST",headers:h,body});j=await r.json()}
+ catch(e){
+  try{await fetch(CONFIG.ENDPOINT,{method:"POST",mode:"no-cors",headers:h,body});st.textContent="Resultat enviat (sense confirmació). Ensenya aquesta pantalla al professorat.";return}
+  catch(e2){st.className="warn";st.textContent="No s'ha pogut enviar. Comprova la connexió i torna-ho a provar.";$("re").hidden=false;return}}
+ if(j&&j.ok)st.textContent="✓ Resultat enviat al professorat.";
+ else{st.className="warn";st.textContent="El servidor ha rebutjat el resultat"+(j&&j.error?": "+j.error:"")+". Avisa el professorat.";$("re").hidden=false}}
+$("re").onclick=send;
+if(!CONFIG.ENDPOINT)$("aviso").textContent="Mode pràctica: el resultat es corregirà aquí però no s'enviarà al professorat.";
+if(!PROVA&&lsGet(KEY))$("aviso").textContent="Aquest ordinador ja ha lliurat l'examen.";
+</script>
+</body></html>
